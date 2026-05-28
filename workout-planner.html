@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Science-Based 6-Day Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0c;
+  --bg2: #111114;
+  --bg3: #17171b;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --text: #f0f0f4;
+  --text2: #9898a8;
+  --text3: #5a5a6e;
+  --accent: #e8ff3c;
+  --accent2: #ff4d6d;
+  --accent3: #3cf0a8;
+  --accent4: #3cc8ff;
+  --orange: #ff8c42;
+  --purple: #a855f7;
+  --glow: rgba(232,255,60,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ─── LOADING SCREEN ─── */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s,visibility .6s;
+}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4rem,12vw,8rem);
+  letter-spacing:0.2em;
+  color:var(--accent);
+  text-shadow:0 0 60px var(--glow);
+  animation:pulse-text 1.4s ease-in-out infinite;
+}
+.loader-bar-wrap{
+  width:200px;height:3px;background:var(--surface2);
+  border-radius:999px;margin-top:2rem;overflow:hidden;
+}
+.loader-bar{
+  height:100%;background:var(--accent);
+  border-radius:999px;
+  animation:load-progress 2.2s ease-out forwards;
+}
+.loader-text{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;color:var(--text3);
+  margin-top:.75rem;letter-spacing:.1em;
+  animation:blink 1s step-end infinite;
+}
+@keyframes load-progress{0%{width:0}60%{width:70%}100%{width:100%}}
+@keyframes pulse-text{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes blink{50%{opacity:0}}
+
+/* ─── NOISE TEXTURE ─── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+/* ─── NAV ─── */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 2rem;
+  background:rgba(10,10,12,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:all .3s;
+}
+#navbar.scrolled{background:rgba(10,10,12,0.97)}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;letter-spacing:.15em;
+  color:var(--accent);
+  text-decoration:none;
+  text-shadow:0 0 20px rgba(232,255,60,0.4);
+}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{
+  color:var(--text2);font-size:.85rem;
+  text-decoration:none;letter-spacing:.05em;
+  font-weight:500;transition:color .2s;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-right{display:flex;gap:.75rem;align-items:center}
+.nav-btn{
+  background:var(--accent);color:#000;
+  border:none;padding:.45rem 1.1rem;
+  border-radius:999px;font-size:.8rem;
+  font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .2s;
+}
+.nav-btn:hover{background:#fff;box-shadow:0 0 20px var(--glow)}
+#hamburger{
+  display:none;flex-direction:column;gap:5px;
+  cursor:pointer;padding:4px;
+}
+#hamburger span{
+  width:24px;height:2px;background:var(--text);
+  border-radius:2px;transition:all .3s;
+}
+#mobile-menu{
+  display:none;position:fixed;top:60px;left:0;right:0;
+  background:rgba(10,10,12,0.98);backdrop-filter:blur(20px);
+  padding:1.5rem;border-bottom:1px solid var(--border);
+  z-index:99;flex-direction:column;gap:1rem;
+}
+#mobile-menu.open{display:flex}
+#mobile-menu a{
+  color:var(--text2);font-size:1rem;text-decoration:none;
+  padding:.5rem 0;border-bottom:1px solid var(--border);
+}
+
+/* ─── HERO ─── */
+#hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:8rem 2rem 4rem;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,255,60,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(60,200,255,0.05) 0%, transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:999px;padding:.35rem 1rem;
+  font-size:.75rem;letter-spacing:.1em;color:var(--text2);
+  margin-bottom:1.5rem;
+  animation:fade-up .6s ease forwards;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4.5rem,14vw,12rem);
+  line-height:.9;letter-spacing:0.05em;
+  color:var(--text);
+  animation:fade-up .6s .1s ease both;
+}
+.hero-title span{color:var(--accent);text-shadow:0 0 80px rgba(232,255,60,0.3)}
+.hero-sub{
+  font-size:clamp(1rem,2vw,1.3rem);
+  color:var(--text2);max-width:550px;
+  line-height:1.6;margin:1.5rem 0 2.5rem;
+  animation:fade-up .6s .2s ease both;
+}
+.hero-ctas{
+  display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+  animation:fade-up .6s .3s ease both;
+}
+.btn-primary{
+  background:var(--accent);color:#000;
+  border:none;padding:.8rem 2rem;
+  border-radius:999px;font-size:.95rem;
+  font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .25s;
+  text-decoration:none;display:inline-block;
+}
+.btn-primary:hover{background:#fff;box-shadow:0 0 40px rgba(232,255,60,0.4);transform:translateY(-2px)}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border2);padding:.8rem 2rem;
+  border-radius:999px;font-size:.95rem;
+  font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .25s;text-decoration:none;display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--text2);background:var(--surface)}
+.hero-stats{
+  display:flex;gap:3rem;margin-top:4rem;
+  animation:fade-up .6s .4s ease both;
+  flex-wrap:wrap;justify-content:center;
+}
+.hero-stat{text-align:center}
+.hero-stat-num{
+  font-family:'Bebas Neue',sans-serif;font-size:2.5rem;
+  color:var(--accent);line-height:1;
+}
+.hero-stat-label{font-size:.8rem;color:var(--text3);letter-spacing:.05em;margin-top:.2rem}
+@keyframes fade-up{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ─── SECTION LAYOUTS ─── */
+section{position:relative;z-index:1;padding:5rem 2rem}
+.container{max-width:1200px;margin:0 auto}
+.section-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.2em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:.75rem;
+}
+.section-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  letter-spacing:.05em;line-height:1;
+  margin-bottom:1rem;
+}
+.section-desc{
+  color:var(--text2);font-size:1.05rem;
+  line-height:1.7;max-width:600px;
+}
+.section-header{margin-bottom:3rem}
+
+/* ─── DASHBOARD ─── */
+#dashboard{background:var(--bg2)}
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1rem;margin-bottom:2rem;
+}
+.dash-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+  position:relative;overflow:hidden;
+  transition:border-color .2s,transform .2s;
+}
+.dash-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.dash-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--surface2) 0%,transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.dash-card:hover::before{opacity:1}
+.dash-icon{font-size:1.5rem;margin-bottom:.75rem}
+.dash-label{font-size:.75rem;color:var(--text3);letter-spacing:.08em;font-family:'JetBrains Mono',monospace}
+.dash-value{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.2rem;color:var(--text);margin:.2rem 0;line-height:1;
+}
+.dash-sub{font-size:.8rem;color:var(--text2)}
+.dash-accent{color:var(--accent)}
+.dash-green{color:var(--accent3)}
+.dash-blue{color:var(--accent4)}
+.dash-red{color:var(--accent2)}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap{margin-top:2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.progress-title{font-weight:600;font-size:.95rem}
+.progress-pct{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent)}
+.progress-row{display:flex;align-items:center;gap:1rem;margin-bottom:.9rem}
+.progress-muscle{font-size:.8rem;color:var(--text2);width:80px;flex-shrink:0}
+.progress-bar-bg{flex:1;height:6px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:999px;transition:width 1.5s ease;width:0}
+.pb-yellow{background:linear-gradient(90deg,var(--accent),#fff700)}
+.pb-green{background:linear-gradient(90deg,var(--accent3),#0ff)}
+.pb-blue{background:linear-gradient(90deg,var(--accent4),#0af)}
+.pb-red{background:linear-gradient(90deg,var(--accent2),#ff8c42)}
+.pb-purple{background:linear-gradient(90deg,var(--purple),#e879f9)}
+.pb-orange{background:linear-gradient(90deg,var(--orange),#ffd166)}
+
+/* ─── WEEKLY SPLIT ─── */
+#split{background:var(--bg)}
+.split-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:.75rem;
+}
+.split-day{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.25rem .75rem;
+  text-align:center;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.split-day:hover,.split-day.active{
+  border-color:var(--accent);
+  background:rgba(232,255,60,0.06);
+}
+.split-day.rest{cursor:default}
+.split-day.rest:hover{border-color:var(--border);background:var(--surface)}
+.split-day-name{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;color:var(--text3);
+  letter-spacing:.1em;margin-bottom:.5rem;
+}
+.split-day-icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+.split-day-muscles{
+  font-size:.75rem;font-weight:600;
+  color:var(--text);line-height:1.3;
+}
+.split-day-type{
+  font-size:.65rem;color:var(--text3);
+  margin-top:.3rem;
+}
+.split-day-tag{
+  display:inline-block;
+  margin-top:.5rem;
+  font-size:.6rem;letter-spacing:.08em;
+  padding:.15rem .5rem;border-radius:999px;
+  font-family:'JetBrains Mono',monospace;
+}
+.tag-strength{background:rgba(255,140,66,.15);color:var(--orange)}
+.tag-hypertrophy{background:rgba(168,85,247,.15);color:var(--purple)}
+.tag-rest{background:rgba(60,240,168,.1);color:var(--accent3)}
+
+/* ─── WORKOUT DAYS ─── */
+#workouts{background:var(--bg2)}
+.day-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:1rem;
+  overflow:hidden;transition:border-color .2s;
+}
+.day-card:hover{border-color:var(--border2)}
+.day-card.open{border-color:rgba(232,255,60,.3)}
+.day-header{
+  display:flex;align-items:center;gap:1rem;
+  padding:1.4rem 1.75rem;cursor:pointer;
+  transition:background .2s;user-select:none;
+}
+.day-header:hover{background:var(--surface2)}
+.day-num{
+  font-family:'Bebas Neue',sans-serif;font-size:1.8rem;
+  color:var(--text3);min-width:2.5rem;
+}
+.day-info{flex:1}
+.day-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.05em;
+  line-height:1;
+}
+.day-meta{display:flex;gap:.75rem;align-items:center;margin-top:.3rem;flex-wrap:wrap}
+.day-tag{
+  font-size:.65rem;letter-spacing:.1em;font-family:'JetBrains Mono',monospace;
+  padding:.2rem .6rem;border-radius:999px;
+}
+.day-excount{font-size:.8rem;color:var(--text3)}
+.day-chevron{
+  color:var(--text3);transition:transform .3s;font-size:1.2rem;
+}
+.day-card.open .day-chevron{transform:rotate(180deg)}
+.day-body{
+  display:none;padding:0 1.75rem 1.75rem;
+}
+.day-card.open .day-body{display:block}
+.muscle-group{margin-bottom:2rem}
+.muscle-group:last-child{margin-bottom:0}
+.muscle-label{
+  display:flex;align-items:center;gap:.6rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.12em;color:var(--text3);
+  text-transform:uppercase;margin-bottom:1rem;
+  padding-bottom:.5rem;border-bottom:1px solid var(--border);
+}
+.exercise-list{display:flex;flex-direction:column;gap:.6rem}
+.exercise-item{
+  display:flex;align-items:center;gap:1rem;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:.9rem 1.1rem;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.exercise-item:hover{border-color:var(--border2);background:var(--surface)}
+.exercise-item.completed{
+  border-color:rgba(60,240,168,.3);
+  background:rgba(60,240,168,.04);
+}
+.exercise-item.completed .ex-name{color:var(--text3);text-decoration:line-through}
+.ex-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;color:var(--text3);
+  min-width:1.5rem;
+}
+.ex-info{flex:1}
+.ex-name{font-size:.9rem;font-weight:600;margin-bottom:.2rem}
+.ex-details{
+  display:flex;gap:1rem;flex-wrap:wrap;
+}
+.ex-pill{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;padding:.15rem .5rem;
+  border-radius:999px;
+}
+.pill-sets{background:rgba(232,255,60,.1);color:var(--accent)}
+.pill-reps{background:rgba(60,200,255,.1);color:var(--accent4)}
+.pill-rest{background:rgba(255,140,66,.1);color:var(--orange)}
+.ex-check{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--border2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;background:transparent;
+  color:transparent;font-size:.7rem;
+}
+.ex-check:hover{border-color:var(--accent3)}
+.exercise-item.completed .ex-check{
+  background:var(--accent3);border-color:var(--accent3);
+  color:#000;
+}
+
+/* ─── TRAINING RULES ─── */
+#rules{background:var(--bg)}
+.rules-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1.25rem;
+}
+.rule-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.75rem;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.rule-card::after{
+  content:'';position:absolute;
+  left:0;top:0;bottom:0;width:3px;
+  background:var(--accent);
+  transform:scaleY(0);transform-origin:bottom;
+  transition:transform .3s;
+}
+.rule-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.rule-card:hover::after{transform:scaleY(1)}
+.rule-card.warn::after{background:var(--accent2)}
+.rule-card.info::after{background:var(--accent4)}
+.rule-card.success::after{background:var(--accent3)}
+.rule-icon{font-size:2rem;margin-bottom:1rem;display:block}
+.rule-title{font-weight:700;font-size:1rem;margin-bottom:.5rem}
+.rule-body{font-size:.88rem;color:var(--text2);line-height:1.6}
+.rule-list{list-style:none;margin-top:.75rem;display:flex;flex-direction:column;gap:.4rem}
+.rule-list li{
+  font-size:.85rem;color:var(--text2);
+  display:flex;align-items:flex-start;gap:.5rem;line-height:1.4;
+}
+.rule-list li::before{content:'→';color:var(--accent);flex-shrink:0}
+.rule-card.warn .rule-list li::before{content:'⚠';color:var(--accent2)}
+
+/* ─── VOLUME TABLE ─── */
+#volume{background:var(--bg2)}
+.volume-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:1rem;
+}
+.vol-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+  text-align:center;transition:all .25s;
+}
+.vol-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.vol-muscle{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.1em;
+  color:var(--text3);margin-bottom:.5rem;
+}
+.vol-sets{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;line-height:1;margin-bottom:.25rem;
+}
+.vol-range{font-size:.8rem;color:var(--text2)}
+.vol-bar{
+  height:3px;background:var(--bg3);
+  border-radius:999px;margin-top:1rem;overflow:hidden;
+}
+.vol-fill{height:100%;border-radius:999px;transition:width 1.5s ease;width:0}
+
+/* ─── TOOLS ─── */
+#tools{background:var(--bg)}
+.tools-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:1.5rem;
+}
+.tool-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.75rem;
+  transition:border-color .2s;
+}
+.tool-card:hover{border-color:var(--border2)}
+.tool-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;letter-spacing:.05em;
+  margin-bottom:1.25rem;display:flex;align-items:center;gap:.6rem;
+}
+.tool-input-row{display:flex;gap:.75rem;margin-bottom:.75rem;flex-wrap:wrap}
+.tool-input{
+  flex:1;min-width:100px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:.65rem .9rem;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.9rem;outline:none;transition:border-color .2s;
+}
+.tool-input:focus{border-color:var(--accent)}
+.tool-input::placeholder{color:var(--text3)}
+.tool-input-label{
+  font-size:.75rem;color:var(--text3);
+  margin-bottom:.3rem;font-family:'JetBrains Mono',monospace;
+  letter-spacing:.05em;
+}
+.tool-btn{
+  background:var(--accent);color:#000;
+  border:none;padding:.65rem 1.25rem;
+  border-radius:var(--radius-sm);
+  font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  font-size:.9rem;transition:all .2s;
+  white-space:nowrap;
+}
+.tool-btn:hover{background:#fff;box-shadow:0 0 20px var(--glow)}
+.tool-result{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:1rem;
+  margin-top:.75rem;font-size:.9rem;
+  color:var(--text2);line-height:1.5;
+  min-height:2.5rem;
+}
+.result-highlight{color:var(--accent);font-weight:700}
+/* timer */
+.timer-display{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4rem;letter-spacing:.1em;
+  color:var(--accent);text-align:center;
+  margin:.5rem 0;text-shadow:0 0 30px var(--glow);
+}
+.timer-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
+.timer-btn{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);padding:.55rem 1.1rem;border-radius:999px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;
+  cursor:pointer;transition:all .2s;
+}
+.timer-btn:hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.timer-presets{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem;justify-content:center}
+.preset-btn{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);padding:.3rem .8rem;
+  border-radius:999px;font-size:.8rem;
+  cursor:pointer;transition:all .2s;
+  font-family:'JetBrains Mono',monospace;
+}
+.preset-btn:hover,.preset-btn.active{background:rgba(232,255,60,.1);border-color:var(--accent);color:var(--accent)}
+/* water */
+.water-track{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0;justify-content:center}
+.water-glass{
+  width:36px;height:36px;cursor:pointer;
+  font-size:1.4rem;opacity:.3;transition:all .15s;
+  user-select:none;
+}
+.water-glass.filled{opacity:1;filter:drop-shadow(0 0 8px rgba(60,200,255,.5))}
+.water-goal{font-size:.85rem;color:var(--text2);text-align:center}
+/* motivation */
+.quote-text{
+  font-size:1.1rem;font-style:italic;
+  color:var(--text);line-height:1.6;
+  margin-bottom:.75rem;
+}
+.quote-author{font-size:.8rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.quote-refresh{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text2);padding:.45rem 1rem;
+  border-radius:999px;font-size:.8rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .2s;
+  margin-top:.75rem;
+}
+.quote-refresh:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ─── SEARCH ─── */
+#search-bar{
+  display:flex;align-items:center;gap:.75rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:.9rem 1.25rem;
+  margin-bottom:2rem;
+  transition:border-color .2s;
+}
+#search-bar:focus-within{border-color:var(--accent)}
+#search-bar span{color:var(--text3);font-size:1.1rem}
+#search-input{
+  flex:1;background:transparent;border:none;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.95rem;outline:none;
+}
+#search-input::placeholder{color:var(--text3)}
+#search-count{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;color:var(--text3);
+}
+
+/* ─── RECOVERY ─── */
+#recovery{background:var(--bg)}
+.recovery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:1.25rem;
+}
+.rec-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.75rem;
+  transition:all .25s;
+}
+.rec-card:hover{border-color:var(--accent3);transform:translateY(-2px)}
+.rec-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.rec-title{font-weight:700;font-size:1rem;margin-bottom:.4rem}
+.rec-body{font-size:.85rem;color:var(--text2);line-height:1.6}
+
+/* ─── OVERLOAD TRACKER ─── */
+#overload{background:var(--bg2)}
+.overload-table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+}
+.overload-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.overload-table th{
+  background:var(--bg3);padding:.9rem 1.25rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.1em;
+  color:var(--text3);text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.overload-table td{
+  padding:.85rem 1.25rem;
+  border-bottom:1px solid var(--border);
+  color:var(--text2);
+}
+.overload-table tr:last-child td{border-bottom:none}
+.overload-table tr:hover td{background:var(--surface2)}
+.ov-input{
+  background:transparent;border:none;
+  color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.85rem;width:80px;outline:none;
+  border-bottom:1px solid var(--border);
+  padding:.1rem .2rem;
+  transition:border-color .2s;
+}
+.ov-input:focus{border-color:var(--accent)}
+.ov-lift{font-weight:600;color:var(--text)}
+.ov-day{font-size:.75rem;color:var(--text3)}
+
+/* ─── STREAK CALENDAR ─── */
+.streak-cal-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.9rem;
+}
+.streak-nav-btn{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);width:30px;height:30px;border-radius:50%;
+  cursor:pointer;font-size:.95rem;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.streak-nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.streak-nav-btn:disabled{opacity:.25;cursor:default;pointer-events:none}
+.streak-month-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:.1em;color:var(--text);
+}
+.streak-dow-row{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:3px;margin-bottom:3px;
+}
+.streak-dow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;color:var(--text3);
+  text-align:center;padding:.2rem 0;
+}
+.streak-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:3px;
+}
+.streak-cell{
+  aspect-ratio:1;border-radius:6px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;color:var(--text3);
+  cursor:pointer;transition:all .18s;
+  position:relative;
+}
+.streak-cell:hover:not(.streak-empty):not(.streak-future){
+  border-color:var(--accent);color:var(--accent);
+}
+.streak-cell.done{
+  background:var(--accent);border-color:var(--accent);
+  color:#000;font-weight:700;
+  box-shadow:0 0 8px rgba(232,255,60,.35);
+}
+.streak-cell.today{
+  border-color:var(--accent4);color:var(--accent4);
+}
+.streak-cell.today.done{
+  border-color:var(--accent);color:#000;
+}
+.streak-cell.streak-empty{
+  background:transparent;border-color:transparent;
+  cursor:default;pointer-events:none;
+}
+.streak-cell.streak-future{
+  opacity:.2;cursor:default;pointer-events:none;
+}
+.streak-stats-row{
+  display:flex;gap:.5rem;margin-top:.85rem;flex-wrap:wrap;
+}
+.streak-stat-pill{
+  flex:1;min-width:70px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:.5rem .6rem;
+  text-align:center;
+}
+.streak-stat-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;color:var(--accent);line-height:1;
+}
+.streak-stat-lbl{
+  font-size:.6rem;color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.05em;margin-top:.15rem;
+}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:4rem 2rem 2rem;text-align:center;
+  position:relative;z-index:1;
+}
+.footer-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:3rem;letter-spacing:.2em;color:var(--accent);
+  text-shadow:0 0 40px var(--glow);margin-bottom:.5rem;
+}
+.footer-tagline{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.1rem;letter-spacing:.3em;
+  color:var(--text3);margin-bottom:2rem;
+}
+.footer-socials{display:flex;gap:1rem;justify-content:center;margin-bottom:2rem}
+.social-icon{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);font-size:.85rem;
+  cursor:pointer;transition:all .2s;text-decoration:none;
+}
+.social-icon:hover{border-color:var(--accent);color:var(--accent)}
+.footer-copy{font-size:.8rem;color:var(--text3)}
+.footer-quote{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:.1em;
+  color:var(--text3);margin:2rem 0 1rem;
+  opacity:.4;
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ─── MISC ─── */
+.tag-s{background:rgba(255,140,66,.1);color:var(--orange)}
+.tag-h{background:rgba(168,85,247,.1);color:var(--purple)}
+.tag-r{background:rgba(60,240,168,.1);color:var(--accent3)}
+.sep{height:1px;background:var(--border);margin:1.5rem 0}
+.mt-1{margin-top:.75rem}
+.mt-2{margin-top:1.5rem}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .split-grid{grid-template-columns:repeat(4,1fr)}
+  .nav-links{display:none}
+  #hamburger{display:flex}
+}
+@media(max-width:600px){
+  .split-grid{grid-template-columns:repeat(3,1fr)}
+  .day-header{padding:1rem 1.25rem}
+  .day-body{padding:0 1.25rem 1.25rem}
+  section{padding:3.5rem 1rem}
+  .tools-grid{grid-template-columns:1fr}
+  .overload-table{font-size:.8rem}
+  .overload-table th,.overload-table td{padding:.65rem .75rem}
+}
+@media(max-width:400px){
+  .split-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ─── GLOW ON ACTIVE ─── */
+.day-card.open .day-name{color:var(--accent)}
+
+/* custom scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOADER ══════════ -->
+<div id="loader">
+  <div class="loader-logo">FORGE</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">LOADING YOUR PROGRAM...</div>
+</div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">FORGE</a>
+  <ul class="nav-links">
+    <li><a href="#split">Split</a></li>
+    <li><a href="#workouts">Workouts</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#volume">Volume</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#overload">Tracker</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="document.getElementById('workouts').scrollIntoView({behavior:'smooth'})">Start Training</button>
+    <div id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<div id="mobile-menu">
+  <a href="#split" onclick="closeMenu()">Weekly Split</a>
+  <a href="#workouts" onclick="closeMenu()">Workouts</a>
+  <a href="#rules" onclick="closeMenu()">Training Rules</a>
+  <a href="#volume" onclick="closeMenu()">Volume</a>
+  <a href="#tools" onclick="closeMenu()">Tools</a>
+  <a href="#overload" onclick="closeMenu()">Tracker</a>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Science-Based 6-Day Training Split
+  </div>
+  <h1 class="hero-title">BUILD<br><span>STRENGTH</span><br>+ SIZE</h1>
+  <p class="hero-sub">A complete evidence-based program engineered for maximum strength and hypertrophy. 6 days. Zero guesswork. Full structure.</p>
+  <div class="hero-ctas">
+    <a href="#workouts" class="btn-primary">View Program</a>
+    <a href="#rules" class="btn-ghost">Training Rules</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">6</div>
+      <div class="hero-stat-label">Training Days</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">38</div>
+      <div class="hero-stat-label">Total Exercises</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">90+</div>
+      <div class="hero-stat-label">Weekly Sets</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">2×</div>
+      <div class="hero-stat-label">Per Muscle/Week</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<section id="dashboard">
+  <div class="container">
+    <div class="section-label reveal">FITNESS DASHBOARD</div>
+    <h2 class="section-title reveal">YOUR STATS</h2>
+    <div class="dashboard-grid reveal">
+      <div class="dash-card">
+        <div class="dash-icon">🔥</div>
+        <div class="dash-label">WORKOUT STREAK</div>
+        <div class="dash-value dash-accent" id="streak-count">0</div>
+        <div class="dash-sub">days in a row</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">✅</div>
+        <div class="dash-label">TODAY'S PROGRESS</div>
+        <div class="dash-value dash-green" id="today-pct">0%</div>
+        <div class="dash-sub">exercises completed</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">💧</div>
+        <div class="dash-label">WATER INTAKE</div>
+        <div class="dash-value dash-blue" id="water-count">0</div>
+        <div class="dash-sub">glasses today</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">📅</div>
+        <div class="dash-label">TOTAL SESSIONS</div>
+        <div class="dash-value" id="total-sessions">0</div>
+        <div class="dash-sub">logged sessions</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">⚡</div>
+        <div class="dash-label">WEEK STATUS</div>
+        <div class="dash-value dash-accent" id="week-status" style="font-size:1.4rem;line-height:1.4">ON TRACK</div>
+        <div class="dash-sub">keep grinding</div>
+      </div>
+    </div>
+    <div class="progress-wrap reveal">
+      <div class="progress-header">
+        <span class="progress-title">Weekly Muscle Volume Progress</span>
+        <span class="progress-pct" id="vol-pct">0% complete</span>
+      </div>
+      <div class="progress-row"><span class="progress-muscle">Chest</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-yellow" id="pb-chest" style="width:0%"></div></div></div>
+      <div class="progress-row"><span class="progress-muscle">Back</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-green" id="pb-back" style="width:0%"></div></div></div>
+      <div class="progress-row"><span class="progress-muscle">Shoulders</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-blue" id="pb-shoulders" style="width:0%"></div></div></div>
+      <div class="progress-row"><span class="progress-muscle">Legs</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-red" id="pb-legs" style="width:0%"></div></div></div>
+      <div class="progress-row"><span class="progress-muscle">Biceps</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-purple" id="pb-biceps" style="width:0%"></div></div></div>
+      <div class="progress-row"><span class="progress-muscle">Triceps</span><div class="progress-bar-bg"><div class="progress-bar-fill pb-orange" id="pb-triceps" style="width:0%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ WEEKLY SPLIT ══════════ -->
+<section id="split">
+  <div class="container">
+    <div class="section-label reveal">PROGRAM OVERVIEW</div>
+    <h2 class="section-title reveal">WEEKLY SPLIT</h2>
+    <p class="section-desc reveal">Each muscle group trained twice per week — once for strength, once for hypertrophy. Optimal frequency and recovery built in.</p>
+    <div style="height:2rem"></div>
+    <div class="split-grid reveal">
+      <div class="split-day" onclick="document.getElementById('day-mon').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">MON</div>
+        <span class="split-day-icon">💪</span>
+        <div class="split-day-muscles">Chest + Triceps</div>
+        <span class="split-day-tag tag-strength">STRENGTH</span>
+      </div>
+      <div class="split-day" onclick="document.getElementById('day-tue').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">TUE</div>
+        <span class="split-day-icon">🏋️</span>
+        <div class="split-day-muscles">Back + Biceps</div>
+        <span class="split-day-tag tag-strength">STRENGTH</span>
+      </div>
+      <div class="split-day" onclick="document.getElementById('day-wed').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">WED</div>
+        <span class="split-day-icon">🦵</span>
+        <div class="split-day-muscles">Shoulders + Legs</div>
+        <span class="split-day-tag tag-strength">STRENGTH</span>
+      </div>
+      <div class="split-day" onclick="document.getElementById('day-thu').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">THU</div>
+        <span class="split-day-icon">🔥</span>
+        <div class="split-day-muscles">Chest + Triceps</div>
+        <span class="split-day-tag tag-hypertrophy">HYPERTROPHY</span>
+      </div>
+      <div class="split-day" onclick="document.getElementById('day-fri').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">FRI</div>
+        <span class="split-day-icon">💥</span>
+        <div class="split-day-muscles">Back + Biceps</div>
+        <span class="split-day-tag tag-hypertrophy">HYPERTROPHY</span>
+      </div>
+      <div class="split-day" onclick="document.getElementById('day-sat').scrollIntoView({behavior:'smooth'})">
+        <div class="split-day-name">SAT</div>
+        <span class="split-day-icon">⚡</span>
+        <div class="split-day-muscles">Shoulders + Legs</div>
+        <span class="split-day-tag tag-hypertrophy">HYPERTROPHY</span>
+      </div>
+      <div class="split-day rest">
+        <div class="split-day-name">SUN</div>
+        <span class="split-day-icon">🧘</span>
+        <div class="split-day-muscles">Rest Day</div>
+        <span class="split-day-tag tag-rest">RECOVERY</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ WORKOUTS ══════════ -->
+<section id="workouts">
+  <div class="container">
+    <div class="section-label reveal">EXERCISE PROGRAM</div>
+    <h2 class="section-title reveal">THE WORKOUTS</h2>
+    <div id="search-bar" class="reveal">
+      <span>🔍</span>
+      <input type="text" id="search-input" placeholder="Search any exercise..." oninput="searchExercises(this.value)">
+      <span id="search-count"></span>
+    </div>
+    <div id="workout-days">
+
+      <!-- MONDAY -->
+      <div class="day-card reveal" id="day-mon">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">01</div>
+          <div class="day-info">
+            <div class="day-name">CHEST + TRICEPS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-s">STRENGTH FOCUS</span>
+              <span class="day-excount">5 exercises · ~60 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">💪 CHEST</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Barbell Flat Bench Press">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Barbell Flat Bench Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">4–6 reps</span>
+                    <span class="ex-pill pill-rest">3 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Incline Dumbbell Press">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Incline Dumbbell Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Weighted Chest Dips">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Weighted Chest Dips</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">💪 TRICEPS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Close Grip Bench Press">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Close Grip Bench Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">6–8 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Rope Pushdown">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Rope Pushdown</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TUESDAY -->
+      <div class="day-card reveal" id="day-tue">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">02</div>
+          <div class="day-info">
+            <div class="day-name">BACK + BICEPS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-s">STRENGTH FOCUS</span>
+              <span class="day-excount">5 exercises · ~65 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">🏋️ BACK</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Deadlift">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Deadlift</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">4–6 reps</span>
+                    <span class="ex-pill pill-rest">3 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Weighted Pull-Ups">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Weighted Pull-Ups</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">6–8 reps</span>
+                    <span class="ex-pill pill-rest">2.5 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Bent Over Barbell Row">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Bent Over Barbell Row</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">💪 BICEPS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Barbell Curl">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Barbell Curl</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Hammer Curl">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Hammer Curl</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEDNESDAY -->
+      <div class="day-card reveal" id="day-wed">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">03</div>
+          <div class="day-info">
+            <div class="day-name">SHOULDERS + LEGS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-s">STRENGTH FOCUS</span>
+              <span class="day-excount">6 exercises · ~75 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">🎯 SHOULDERS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Barbell Overhead Press">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Barbell Overhead Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">5–8 reps</span>
+                    <span class="ex-pill pill-rest">3 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Dumbbell Lateral Raise">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Dumbbell Lateral Raise</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Rear Delt Fly">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Rear Delt Fly</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">🦵 LEGS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Barbell Squats">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Barbell Squats</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">5–8 reps</span>
+                    <span class="ex-pill pill-rest">3 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Romanian Deadlift">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Romanian Deadlift</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Standing Calf Raise">
+                <span class="ex-num">06</span>
+                <div class="ex-info">
+                  <div class="ex-name">Standing Calf Raise</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">15–20 reps</span>
+                    <span class="ex-pill pill-rest">45 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THURSDAY -->
+      <div class="day-card reveal" id="day-thu">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">04</div>
+          <div class="day-info">
+            <div class="day-name">CHEST + TRICEPS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-h">HYPERTROPHY FOCUS</span>
+              <span class="day-excount">5 exercises · ~65 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">💪 CHEST</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Incline Barbell Press">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Incline Barbell Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">8–10 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Cable Fly">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Cable Fly</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">75 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Pec Deck Fly">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Pec Deck Fly</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">💪 TRICEPS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Skull Crushers">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Skull Crushers</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Overhead Dumbbell Extension">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Overhead Dumbbell Extension</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRIDAY -->
+      <div class="day-card reveal" id="day-fri">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">05</div>
+          <div class="day-info">
+            <div class="day-name">BACK + BICEPS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-h">HYPERTROPHY FOCUS</span>
+              <span class="day-excount">6 exercises · ~70 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">🏋️ BACK</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Lat Pulldown">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Lat Pulldown</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Chest Supported Row">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Chest Supported Row</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Seated Cable Row">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Seated Cable Row</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Straight Arm Pulldown">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Straight Arm Pulldown</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">💪 BICEPS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Incline Dumbbell Curl">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Incline Dumbbell Curl</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">75 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Preacher Curl">
+                <span class="ex-num">06</span>
+                <div class="ex-info">
+                  <div class="ex-name">Preacher Curl</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SATURDAY -->
+      <div class="day-card reveal" id="day-sat">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">06</div>
+          <div class="day-info">
+            <div class="day-name">SHOULDERS + LEGS</div>
+            <div class="day-meta">
+              <span class="day-tag tag-h">HYPERTROPHY FOCUS</span>
+              <span class="day-excount">7 exercises · ~80 min</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="muscle-group">
+            <div class="muscle-label">🎯 SHOULDERS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Arnold Press">
+                <span class="ex-num">01</span>
+                <div class="ex-info">
+                  <div class="ex-name">Arnold Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">8–12 reps</span>
+                    <span class="ex-pill pill-rest">90 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Cable Lateral Raise">
+                <span class="ex-num">02</span>
+                <div class="ex-info">
+                  <div class="ex-name">Cable Lateral Raise</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Face Pull">
+                <span class="ex-num">03</span>
+                <div class="ex-info">
+                  <div class="ex-name">Face Pull</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">15 reps</span>
+                    <span class="ex-pill pill-rest">60 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="muscle-group">
+            <div class="muscle-label">🦵 LEGS</div>
+            <div class="exercise-list">
+              <div class="exercise-item" data-name="Leg Press">
+                <span class="ex-num">04</span>
+                <div class="ex-info">
+                  <div class="ex-name">Leg Press</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">10–12 reps</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Bulgarian Split Squat">
+                <span class="ex-num">05</span>
+                <div class="ex-info">
+                  <div class="ex-name">Bulgarian Split Squat</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">10 reps/leg</span>
+                    <span class="ex-pill pill-rest">2 min rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Leg Curl">
+                <span class="ex-num">06</span>
+                <div class="ex-info">
+                  <div class="ex-name">Leg Curl</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">3 sets</span>
+                    <span class="ex-pill pill-reps">12–15 reps</span>
+                    <span class="ex-pill pill-rest">75 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+              <div class="exercise-item" data-name="Seated Calf Raise">
+                <span class="ex-num">07</span>
+                <div class="ex-info">
+                  <div class="ex-name">Seated Calf Raise</div>
+                  <div class="ex-details">
+                    <span class="ex-pill pill-sets">4 sets</span>
+                    <span class="ex-pill pill-reps">15–20 reps</span>
+                    <span class="ex-pill pill-rest">45 sec rest</span>
+                  </div>
+                </div>
+                <div class="ex-check" onclick="toggleEx(this)">✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUNDAY -->
+      <div class="day-card reveal" id="day-sun">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-num">07</div>
+          <div class="day-info">
+            <div class="day-name">REST + ACTIVE RECOVERY</div>
+            <div class="day-meta">
+              <span class="day-tag tag-r">RECOVERY DAY</span>
+              <span class="day-excount">4 activities</span>
+            </div>
+          </div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          <div class="recovery-grid" style="margin-top:.5rem">
+            <div class="rec-card">
+              <span class="rec-icon">🚶</span>
+              <div class="rec-title">Walking</div>
+              <div class="rec-body">20–40 min easy-pace walk. Promotes blood flow, reduces soreness, and aids active recovery without stressing the CNS.</div>
+            </div>
+            <div class="rec-card">
+              <span class="rec-icon">🧘</span>
+              <div class="rec-title">Stretching</div>
+              <div class="rec-body">Full-body static stretching. Hold each stretch 30–60 seconds. Focus on tight muscles from the week's training — hip flexors, lats, pecs, hamstrings.</div>
+            </div>
+            <div class="rec-card">
+              <span class="rec-icon">🔄</span>
+              <div class="rec-title">Mobility Work</div>
+              <div class="rec-body">Dynamic mobility routine: hip circles, shoulder rotations, thoracic spine, ankle mobility. 15–20 minutes. Maintain joint health long-term.</div>
+            </div>
+            <div class="rec-card">
+              <span class="rec-icon">🚴</span>
+              <div class="rec-title">Light Cardio</div>
+              <div class="rec-body">Optional: 20 min low-intensity cycling or swimming. Keep heart rate below 130 bpm. This is recovery, not conditioning — keep it easy.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /workout-days -->
+  </div>
+</section>
+
+<!-- ══════════ TRAINING RULES ══════════ -->
+<section id="rules">
+  <div class="container">
+    <div class="section-label reveal">SCIENCE-BASED PRINCIPLES</div>
+    <h2 class="section-title reveal">KEY TRAINING RULES</h2>
+    <p class="section-desc reveal">Evidence-based principles that separate elite athletes from average gym-goers. Know these. Apply these. Build faster.</p>
+    <div style="height:2rem"></div>
+    <div class="rules-grid reveal">
+      <div class="rule-card success">
+        <span class="rule-icon">📈</span>
+        <div class="rule-title">Progressive Overload</div>
+        <ul class="rule-list">
+          <li>Increase weight by 2.5–5kg when hitting the top of the rep range</li>
+          <li>Alternatively, add 1–2 reps each week before bumping weight</li>
+          <li>Better form and tempo also count as progression</li>
+          <li>Track your lifts — what gets measured gets improved</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">🏗️</span>
+        <div class="rule-title">Compound Movement Rules</div>
+        <ul class="rule-list">
+          <li>Do NOT train compounds to failure on every set</li>
+          <li>Keep 1–2 reps in reserve (RIR) on heavy lifts</li>
+          <li>Focus on perfect form and full range of motion</li>
+          <li>Warm up thoroughly — 2–3 progressively heavier warm-up sets</li>
+        </ul>
+      </div>
+      <div class="rule-card info">
+        <span class="rule-icon">🎯</span>
+        <div class="rule-title">Isolation Exercise Rules</div>
+        <ul class="rule-list">
+          <li>Last working set can go near or to failure</li>
+          <li>Use slow 2–4 second eccentric (lowering) phase</li>
+          <li>Focus on the mind-muscle connection</li>
+          <li>Feel the target muscle working — not momentum</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">⏱️</span>
+        <div class="rule-title">Rest Timing</div>
+        <ul class="rule-list">
+          <li>Heavy compounds (squats, bench, deadlift): 2–3 minutes</li>
+          <li>Moderate compound exercises: 90–120 seconds</li>
+          <li>Isolation exercises: 45–90 seconds</li>
+          <li>Never rush rest — performance drops tank your gains</li>
+        </ul>
+      </div>
+      <div class="rule-card success">
+        <span class="rule-icon">🛌</span>
+        <div class="rule-title">Recovery Rules</div>
+        <ul class="rule-list">
+          <li>Sleep 7–9 hours every night — non-negotiable</li>
+          <li>Drink 3–4 liters of water daily</li>
+          <li>Eat 1.6–2.2g of protein per kg of bodyweight</li>
+          <li>Take rest days seriously — that's when you actually grow</li>
+        </ul>
+      </div>
+      <div class="rule-card warn">
+        <span class="rule-icon">⚠️</span>
+        <div class="rule-title">Common Mistakes to Avoid</div>
+        <ul class="rule-list">
+          <li>Ego lifting — using weight you can't control</li>
+          <li>Junk volume — adding sets with no quality stimulus</li>
+          <li>Skipping warm-ups — leading to injuries fast</li>
+          <li>Ignoring rear delts and hamstrings</li>
+          <li>Poor recovery — training hard but sleeping 5 hours</li>
+          <li>Bad form — especially on deadlifts and squats</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ VOLUME ══════════ -->
+<section id="volume">
+  <div class="container">
+    <div class="section-label reveal">WEEKLY TARGETS</div>
+    <h2 class="section-title reveal">VOLUME OVERVIEW</h2>
+    <p class="section-desc reveal">Total weekly sets per muscle group. Staying within these ranges ensures you're getting sufficient stimulus without accumulating junk volume.</p>
+    <div style="height:2rem"></div>
+    <div class="volume-grid reveal">
+      <div class="vol-card">
+        <div class="vol-muscle">CHEST</div>
+        <div class="vol-sets" style="color:var(--accent)">14–18</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-yellow" style="width:75%"></div></div>
+      </div>
+      <div class="vol-card">
+        <div class="vol-muscle">BACK</div>
+        <div class="vol-sets" style="color:var(--accent3)">16–20</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-green" style="width:90%"></div></div>
+      </div>
+      <div class="vol-card">
+        <div class="vol-muscle">SHOULDERS</div>
+        <div class="vol-sets" style="color:var(--accent4)">14–18</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-blue" style="width:75%"></div></div>
+      </div>
+      <div class="vol-card">
+        <div class="vol-muscle">LEGS</div>
+        <div class="vol-sets" style="color:var(--accent2)">16–20</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-red" style="width:90%"></div></div>
+      </div>
+      <div class="vol-card">
+        <div class="vol-muscle">BICEPS</div>
+        <div class="vol-sets" style="color:var(--purple)">10–14</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-purple" style="width:60%"></div></div>
+      </div>
+      <div class="vol-card">
+        <div class="vol-muscle">TRICEPS</div>
+        <div class="vol-sets" style="color:var(--orange)">10–14</div>
+        <div class="vol-range">sets per week</div>
+        <div class="vol-bar"><div class="vol-fill pb-orange" style="width:60%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TOOLS ══════════ -->
+<section id="tools">
+  <div class="container">
+    <div class="section-label reveal">TRAINING UTILITIES</div>
+    <h2 class="section-title reveal">WORKOUT TOOLS</h2>
+    <div style="height:2rem"></div>
+    <div class="tools-grid">
+
+      <!-- BMI Calculator -->
+      <div class="tool-card reveal">
+        <div class="tool-title">📊 BMI Calculator</div>
+        <div>
+          <div class="tool-input-label">HEIGHT (cm)</div>
+          <div class="tool-input-row">
+            <input type="number" class="tool-input" id="bmi-height" placeholder="e.g. 175">
+          </div>
+          <div class="tool-input-label">WEIGHT (kg)</div>
+          <div class="tool-input-row">
+            <input type="number" class="tool-input" id="bmi-weight" placeholder="e.g. 75">
+            <button class="tool-btn" onclick="calcBMI()">Calculate</button>
+          </div>
+        </div>
+        <div class="tool-result" id="bmi-result">Enter your height and weight above.</div>
+      </div>
+
+      <!-- Workout Timer -->
+      <div class="tool-card reveal">
+        <div class="tool-title">⏱️ Rest Timer</div>
+        <div class="timer-presets">
+          <button class="preset-btn" onclick="setTimer(45)">45s</button>
+          <button class="preset-btn" onclick="setTimer(60)">60s</button>
+          <button class="preset-btn" onclick="setTimer(90)">90s</button>
+          <button class="preset-btn" onclick="setTimer(120)">2min</button>
+          <button class="preset-btn" onclick="setTimer(180)">3min</button>
+        </div>
+        <div class="timer-display" id="timer-display">00:00</div>
+        <div class="timer-btns">
+          <button class="timer-btn" onclick="startTimer()">▶ Start</button>
+          <button class="timer-btn" onclick="pauseTimer()">⏸ Pause</button>
+          <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="tool-card reveal">
+        <div class="tool-title">💧 Water Tracker</div>
+        <div class="water-goal">Goal: 8 glasses · <span id="water-total">0</span> / 8 completed</div>
+        <div class="water-track" id="water-glasses">
+          <!-- generated by JS -->
+        </div>
+        <button class="quote-refresh" onclick="resetWater()">Reset Today's Water</button>
+      </div>
+
+      <!-- Motivation -->
+      <div class="tool-card reveal">
+        <div class="tool-title">⚡ Daily Motivation</div>
+        <div class="quote-text" id="quote-text">"The only bad workout is the one that didn't happen."</div>
+        <div class="quote-author" id="quote-author">— Unknown</div>
+        <button class="quote-refresh" onclick="newQuote()">Next Quote →</button>
+      </div>
+
+      <!-- Streak -->
+      <div class="tool-card reveal">
+        <div class="tool-title">🔥 Workout Streak</div>
+
+        <!-- Month nav -->
+        <div class="streak-cal-nav">
+          <button class="streak-nav-btn" id="streak-prev" onclick="shiftStreakMonth(-1)">‹</button>
+          <div class="streak-month-label" id="streak-month-label">MAY 2026</div>
+          <button class="streak-nav-btn" id="streak-next" onclick="shiftStreakMonth(1)">›</button>
+        </div>
+
+        <!-- Day-of-week headers -->
+        <div class="streak-dow-row">
+          <div class="streak-dow">MON</div>
+          <div class="streak-dow">TUE</div>
+          <div class="streak-dow">WED</div>
+          <div class="streak-dow">THU</div>
+          <div class="streak-dow">FRI</div>
+          <div class="streak-dow">SAT</div>
+          <div class="streak-dow">SUN</div>
+        </div>
+
+        <!-- Calendar grid -->
+        <div class="streak-grid" id="streak-grid">
+          <!-- generated by JS -->
+        </div>
+
+        <!-- Stats row -->
+        <div class="streak-stats-row">
+          <div class="streak-stat-pill">
+            <div class="streak-stat-num" id="streak-display2">0</div>
+            <div class="streak-stat-lbl">CURRENT<br>STREAK</div>
+          </div>
+          <div class="streak-stat-pill">
+            <div class="streak-stat-num" id="streak-best">0</div>
+            <div class="streak-stat-lbl">BEST<br>STREAK</div>
+          </div>
+          <div class="streak-stat-pill">
+            <div class="streak-stat-num" id="streak-month-count">0</div>
+            <div class="streak-stat-lbl">THIS<br>MONTH</div>
+          </div>
+          <div class="streak-stat-pill">
+            <div class="streak-stat-num" id="streak-total2">0</div>
+            <div class="streak-stat-lbl">ALL<br>TIME</div>
+          </div>
+        </div>
+
+        <button class="quote-refresh" style="margin-top:.85rem" onclick="resetStreak()">Reset All Streak Data</button>
+      </div>
+
+      <!-- 1RM Calculator -->
+      <div class="tool-card reveal">
+        <div class="tool-title">🏆 1RM Estimator</div>
+        <div>
+          <div class="tool-input-label">WEIGHT LIFTED (kg)</div>
+          <div class="tool-input-row">
+            <input type="number" class="tool-input" id="rm-weight" placeholder="e.g. 100">
+          </div>
+          <div class="tool-input-label">REPS PERFORMED</div>
+          <div class="tool-input-row">
+            <input type="number" class="tool-input" id="rm-reps" placeholder="e.g. 5">
+            <button class="tool-btn" onclick="calc1RM()">Calculate</button>
+          </div>
+        </div>
+        <div class="tool-result" id="rm-result">Uses the Epley formula (weight × (1 + reps/30))</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PROGRESSIVE OVERLOAD TRACKER ══════════ -->
+<section id="overload">
+  <div class="container">
+    <div class="section-label reveal">PROGRESSIVE OVERLOAD</div>
+    <h2 class="section-title reveal">LIFT TRACKER</h2>
+    <p class="section-desc reveal">Log your key compound lifts. Editable inline — changes save to localStorage automatically.</p>
+    <div style="height:2rem"></div>
+    <div class="overload-table-wrap reveal">
+      <table class="overload-table" id="overload-table">
+        <thead>
+          <tr>
+            <th>EXERCISE</th>
+            <th>DAY</th>
+            <th>WEEK 1</th>
+            <th>WEEK 2</th>
+            <th>WEEK 3</th>
+            <th>WEEK 4</th>
+          </tr>
+        </thead>
+        <tbody id="overload-body">
+          <!-- generated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ RECOVERY ══════════ -->
+<section id="recovery">
+  <div class="container">
+    <div class="section-label reveal">OUTSIDE THE GYM</div>
+    <h2 class="section-title reveal">RECOVERY PROTOCOL</h2>
+    <p class="section-desc reveal">Training is just the stimulus. Recovery is where the growth actually happens. Treat these as non-negotiables.</p>
+    <div style="height:2rem"></div>
+    <div class="recovery-grid reveal">
+      <div class="rec-card">
+        <span class="rec-icon">😴</span>
+        <div class="rec-title">Sleep 7–9 Hours</div>
+        <div class="rec-body">Growth hormone is released during deep sleep. Cutting sleep by even 1–2 hours reduces testosterone and impairs muscle protein synthesis. Prioritize this above everything.</div>
+      </div>
+      <div class="rec-card">
+        <span class="rec-icon">🥩</span>
+        <div class="rec-title">Protein Intake</div>
+        <div class="rec-body">Aim for 1.6–2.2g per kg bodyweight daily. Spread across 3–5 meals. Each meal should contain 30–50g protein. Leucine threshold matters — no tiny 10g servings.</div>
+      </div>
+      <div class="rec-card">
+        <span class="rec-icon">💧</span>
+        <div class="rec-title">Hydration</div>
+        <div class="rec-body">Drink 3–4 liters daily. Add 500–750ml per hour of training. Even mild dehydration (2%) significantly reduces performance and recovery speed.</div>
+      </div>
+      <div class="rec-card">
+        <span class="rec-icon">🍽️</span>
+        <div class="rec-title">Caloric Surplus</div>
+        <div class="rec-body">A small surplus of 200–300 kcal above maintenance optimizes muscle building without excessive fat gain. Don't eat at a deficit and expect serious strength progress.</div>
+      </div>
+      <div class="rec-card">
+        <span class="rec-icon">🧊</span>
+        <div class="rec-title">Stress Management</div>
+        <div class="rec-body">Chronic stress elevates cortisol, which directly opposes testosterone and muscle growth. Manage stress with meditation, walking, breathwork, or any activity you enjoy.</div>
+      </div>
+      <div class="rec-card">
+        <span class="rec-icon">📊</span>
+        <div class="rec-title">Track & Deload</div>
+        <div class="rec-body">Every 4–6 weeks, take a deload week at 50–60% intensity. This allows accumulated fatigue to dissipate and come back stronger. Not optional — it's part of the program.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-quote">DISCIPLINE BEATS MOTIVATION</div>
+  <div class="footer-logo">FORGE</div>
+  <div class="footer-tagline">SCIENCE · STRUCTURE · SWEAT</div>
+  <div class="footer-socials">
+    <a class="social-icon" href="#" title="Instagram">📸</a>
+    <a class="social-icon" href="#" title="YouTube">▶️</a>
+    <a class="social-icon" href="#" title="Twitter/X">𝕏</a>
+    <a class="social-icon" href="#" title="TikTok">🎵</a>
+  </div>
+  <div class="footer-copy">Built for lifters who take this seriously. Train smart, recover hard, repeat.</div>
+</footer>
+
+<!-- ══════════ JAVASCRIPT ══════════ -->
+<script>
+/* ── LOADER ── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    animateBars();
+  },2400);
+});
+
+/* ── NAV ── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+});
+function toggleMenu(){
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+/* ── SCROLL REVEAL ── */
+const revealEls = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target)}
+  });
+},{threshold:0.1});
+revealEls.forEach(el=>ro.observe(el));
+
+/* ── TOGGLE DAY ── */
+function toggleDay(header){
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+
+/* ── TOGGLE EXERCISE ── */
+function toggleEx(btn){
+  const item = btn.closest('.exercise-item');
+  item.classList.toggle('completed');
+  saveProgress();
+  updateDashboard();
+}
+
+/* ── SEARCH ── */
+function searchExercises(q){
+  const term = q.toLowerCase().trim();
+  const items = document.querySelectorAll('.exercise-item');
+  let count = 0;
+  items.forEach(item=>{
+    const name = item.dataset.name.toLowerCase();
+    const match = !term || name.includes(term);
+    item.style.display = match ? '' : 'none';
+    if(match) count++;
+    // open parent day card
+    if(term && match){
+      const card = item.closest('.day-card');
+      if(card) card.classList.add('open');
+    }
+  });
+  const el = document.getElementById('search-count');
+  if(term) el.textContent = count+' found';
+  else el.textContent='';
+}
+
+/* ── LOCAL STORAGE ── */
+function saveProgress(){
+  const completed = [];
+  document.querySelectorAll('.exercise-item.completed').forEach(el=>{
+    completed.push(el.dataset.name);
+  });
+  localStorage.setItem('forge_completed', JSON.stringify(completed));
+}
+function loadProgress(){
+  const saved = JSON.parse(localStorage.getItem('forge_completed')||'[]');
+  saved.forEach(name=>{
+    const el = document.querySelector(`.exercise-item[data-name="${name}"]`);
+    if(el) el.classList.add('completed');
+  });
+}
+
+/* ── DASHBOARD ── */
+function updateDashboard(){
+  const total = document.querySelectorAll('.exercise-item').length;
+  const done = document.querySelectorAll('.exercise-item.completed').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('today-pct').textContent = pct+'%';
+  document.getElementById('vol-pct').textContent = pct+'% complete';
+  // per muscle bars
+  const muscles = {
+    chest:['Barbell Flat Bench Press','Incline Dumbbell Press','Weighted Chest Dips','Incline Barbell Press','Cable Fly','Pec Deck Fly'],
+    back:['Deadlift','Weighted Pull-Ups','Bent Over Barbell Row','Lat Pulldown','Chest Supported Row','Seated Cable Row','Straight Arm Pulldown'],
+    shoulders:['Barbell Overhead Press','Dumbbell Lateral Raise','Rear Delt Fly','Arnold Press','Cable Lateral Raise','Face Pull'],
+    legs:['Barbell Squats','Romanian Deadlift','Standing Calf Raise','Leg Press','Bulgarian Split Squat','Leg Curl','Seated Calf Raise'],
+    biceps:['Barbell Curl','Hammer Curl','Incline Dumbbell Curl','Preacher Curl'],
+    triceps:['Close Grip Bench Press','Rope Pushdown','Skull Crushers','Overhead Dumbbell Extension']
+  };
+  for(const [key,list] of Object.entries(muscles)){
+    const total2 = list.length;
+    const done2 = list.filter(n=>document.querySelector(`.exercise-item[data-name="${n}"]`)?.classList.contains('completed')).length;
+    const bar = document.getElementById('pb-'+key);
+    if(bar) bar.style.width = (total2 ? Math.round(done2/total2*100) : 0)+'%';
+  }
+}
+
+function animateBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.vol-fill,.progress-bar-fill').forEach(b=>{
+      b.style.width = b.style.width; // trigger reflow via reading
+    });
+  },300);
+}
+
+/* ── BMI ── */
+function calcBMI(){
+  const h = parseFloat(document.getElementById('bmi-height').value)/100;
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  const el = document.getElementById('bmi-result');
+  if(!h||!w||h<=0||w<=0){el.textContent='Please enter valid values.';return;}
+  const bmi = (w/(h*h)).toFixed(1);
+  let cat='',col='var(--accent2)';
+  if(bmi<18.5){cat='Underweight';col='var(--accent4)'}
+  else if(bmi<25){cat='Normal weight';col='var(--accent3)'}
+  else if(bmi<30){cat='Overweight';col='var(--orange)'}
+  else{cat='Obese';col='var(--accent2)'}
+  el.innerHTML=`BMI: <span class="result-highlight" style="color:${col}">${bmi}</span> — ${cat}<br><small style="color:var(--text3)">Note: BMI doesn't account for muscle mass. Use as a rough guide only.</small>`;
+}
+
+/* ── TIMER ── */
+let timerInterval=null, timerSecs=0, timerMax=60;
+function setTimer(s){
+  timerMax=s;timerSecs=s;resetTimer();
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function updateTimerDisplay(){
+  const m=String(Math.floor(timerSecs/60)).padStart(2,'0');
+  const s=String(timerSecs%60).padStart(2,'0');
+  document.getElementById('timer-display').textContent=m+':'+s;
+  const pct = timerMax>0 ? (1 - timerSecs/timerMax) : 0;
+  document.getElementById('timer-display').style.color = timerSecs<=10&&timerSecs>0 ? 'var(--accent2)' : 'var(--accent)';
+}
+function startTimer(){
+  if(timerInterval) return;
+  if(timerSecs<=0) timerSecs=timerMax;
+  timerInterval=setInterval(()=>{
+    if(timerSecs<=0){clearInterval(timerInterval);timerInterval=null;document.getElementById('timer-display').textContent='DONE!';return;}
+    timerSecs--;updateTimerDisplay();
+  },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerInterval=null;}
+function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerSecs=timerMax;updateTimerDisplay();}
+
+/* ── WATER ── */
+function buildWaterGlasses(){
+  const saved = parseInt(localStorage.getItem('forge_water')||'0');
+  const wrap = document.getElementById('water-glasses');
+  wrap.innerHTML='';
+  for(let i=0;i<8;i++){
+    const g=document.createElement('div');
+    g.className='water-glass'+(i<saved?' filled':'');
+    g.textContent='💧';
+    g.onclick=()=>setWater(i+1);
+    wrap.appendChild(g);
+  }
+  document.getElementById('water-total').textContent=saved;
+  document.getElementById('water-count').textContent=saved;
+}
+function setWater(n){
+  const cur=parseInt(localStorage.getItem('forge_water')||'0');
+  const newVal = cur===n ? n-1 : n;
+  localStorage.setItem('forge_water',Math.max(0,newVal));
+  buildWaterGlasses();
+}
+function resetWater(){localStorage.setItem('forge_water','0');buildWaterGlasses();}
+
+/* ── QUOTES ── */
+const quotes=[
+  {q:"The only bad workout is the one that didn't happen.",a:"Unknown"},
+  {q:"Strength does not come from the physical capacity. It comes from an indomitable will.",a:"Mahatma Gandhi"},
+  {q:"If it doesn't challenge you, it won't change you.",a:"Fred DeVito"},
+  {q:"Pain is temporary. Quitting lasts forever.",a:"Lance Armstrong"},
+  {q:"Your body can stand almost anything. It's your mind that you have to convince.",a:"Unknown"},
+  {q:"The last three or four reps is what makes the muscle grow. This area of pain divides a champion from someone who is not.",a:"Arnold Schwarzenegger"},
+  {q:"You must expect things of yourself before you can do them.",a:"Michael Jordan"},
+  {q:"Sweat is just fat crying.",a:"Unknown"},
+  {q:"Strong people are harder to kill than weak people and more useful in general.",a:"Mark Rippetoe"},
+  {q:"Bodybuilding is much like any other sport. To be successful, you must dedicate yourself 100% to your training.",a:"Arnold Schwarzenegger"},
+  {q:"You don't have to be extreme, just consistent.",a:"Unknown"},
+  {q:"Fall in love with the process and the results will come.",a:"Eric Thomas"},
+];
+let qIdx=0;
+function newQuote(){
+  qIdx=(qIdx+1)%quotes.length;
+  const q=quotes[qIdx];
+  document.getElementById('quote-text').textContent=`"${q.q}"`;
+  document.getElementById('quote-author').textContent=`— ${q.a}`;
+}
+function initQuote(){
+  qIdx=Math.floor(Math.random()*quotes.length);
+  const q=quotes[qIdx];
+  document.getElementById('quote-text').textContent=`"${q.q}"`;
+  document.getElementById('quote-author').textContent=`— ${q.a}`;
+}
+
+/* ── STREAK CALENDAR ── */
+let streakViewYear = new Date().getFullYear();
+let streakViewMonth = new Date().getMonth(); // 0-indexed
+
+const MONTH_NAMES = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE',
+                     'JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+
+function shiftStreakMonth(dir){
+  streakViewMonth += dir;
+  if(streakViewMonth > 11){ streakViewMonth = 0; streakViewYear++; }
+  if(streakViewMonth < 0){ streakViewMonth = 11; streakViewYear--; }
+  buildStreak();
+}
+
+function buildStreak(){
+  const data = JSON.parse(localStorage.getItem('forge_streak')||'{}');
+  const today = new Date();
+  const todayKey = today.toISOString().split('T')[0];
+  const isCurrentMonth = streakViewYear === today.getFullYear() && streakViewMonth === today.getMonth();
+
+  // Update month label
+  document.getElementById('streak-month-label').textContent =
+    MONTH_NAMES[streakViewMonth] + ' ' + streakViewYear;
+
+  // Disable "next" if already on current month
+  document.getElementById('streak-next').disabled = isCurrentMonth;
+
+  // Build calendar grid
+  const grid = document.getElementById('streak-grid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(streakViewYear, streakViewMonth, 1);
+  // Monday=0 offset: getDay() returns 0=Sun,1=Mon...6=Sat → remap to Mon-first
+  let startOffset = (firstDay.getDay() + 6) % 7; // Mon=0 … Sun=6
+  const daysInMonth = new Date(streakViewYear, streakViewMonth + 1, 0).getDate();
+
+  // Empty cells before day 1
+  for(let i = 0; i < startOffset; i++){
+    const empty = document.createElement('div');
+    empty.className = 'streak-cell streak-empty';
+    grid.appendChild(empty);
+  }
+
+  // Day cells
+  let monthDone = 0;
+  for(let d = 1; d <= daysInMonth; d++){
+    const dateObj = new Date(streakViewYear, streakViewMonth, d);
+    const key = dateObj.toISOString().split('T')[0];
+    const isFuture = dateObj > today && key !== todayKey;
+    const isToday = key === todayKey;
+    const isDone = !!data[key];
+
+    if(isDone) monthDone++;
+
+    const cell = document.createElement('div');
+    let cls = 'streak-cell';
+    if(isDone) cls += ' done';
+    if(isToday) cls += ' today';
+    if(isFuture) cls += ' streak-future';
+    cell.className = cls;
+    cell.textContent = d;
+    cell.title = key + (isDone ? ' ✓ Trained' : isToday ? ' ← Today' : '');
+
+    if(!isFuture){
+      cell.onclick = () => {
+        data[key] = data[key] ? 0 : 1;
+        if(!data[key]) delete data[key];
+        localStorage.setItem('forge_streak', JSON.stringify(data));
+        buildStreak();
+      };
+    }
+    grid.appendChild(cell);
+  }
+
+  // ── Compute current streak (backward from today) ──
+  let streak = 0;
+  for(let i = 0; i < 1000; i++){
+    const d2 = new Date(today); d2.setDate(today.getDate() - i);
+    const k = d2.toISOString().split('T')[0];
+    if(data[k]) streak++; else break;
+  }
+
+  // ── Compute best streak ever ──
+  const allKeys = Object.keys(data).filter(k => data[k]).sort();
+  let best = 0, run = 0, prev = null;
+  for(const k of allKeys){
+    if(prev){
+      const diff = (new Date(k) - new Date(prev)) / 86400000;
+      if(diff === 1) run++; else run = 1;
+    } else { run = 1; }
+    if(run > best) best = run;
+    prev = k;
+  }
+
+  // ── Total sessions ──
+  const total = Object.values(data).filter(Boolean).length;
+
+  // Update all UI
+  document.getElementById('streak-count').textContent = streak;
+  document.getElementById('streak-display2').textContent = streak;
+  document.getElementById('streak-best').textContent = best;
+  document.getElementById('streak-month-count').textContent = monthDone;
+  document.getElementById('streak-total2').textContent = total;
+  document.getElementById('total-sessions').textContent = total;
+}
+
+function resetStreak(){
+  if(confirm('Reset ALL streak data? This cannot be undone.')){
+    localStorage.removeItem('forge_streak');
+    buildStreak();
+  }
+}
+
+/* ── 1RM ── */
+function calc1RM(){
+  const w=parseFloat(document.getElementById('rm-weight').value);
+  const r=parseInt(document.getElementById('rm-reps').value);
+  const el=document.getElementById('rm-result');
+  if(!w||!r||r<1){el.textContent='Please enter valid values.';return;}
+  if(r===1){el.innerHTML=`Your 1RM: <span class="result-highlight">${w} kg</span> (that IS your 1RM!)`;return;}
+  const rm=(w*(1+r/30)).toFixed(1);
+  const pct90=(rm*0.9).toFixed(1);
+  const pct80=(rm*0.8).toFixed(1);
+  const pct70=(rm*0.7).toFixed(1);
+  el.innerHTML=`Est. 1RM: <span class="result-highlight">${rm} kg</span><br>
+    <span style="font-size:.8rem;color:var(--text3)">90% → ${pct90}kg &nbsp;|&nbsp; 80% → ${pct80}kg &nbsp;|&nbsp; 70% → ${pct70}kg</span>`;
+}
+
+/* ── OVERLOAD TABLE ── */
+const lifts=[
+  {name:'Barbell Flat Bench Press',day:'Mon'},
+  {name:'Deadlift',day:'Tue'},
+  {name:'Barbell Overhead Press',day:'Wed'},
+  {name:'Barbell Squats',day:'Wed'},
+  {name:'Incline Barbell Press',day:'Thu'},
+  {name:'Weighted Pull-Ups',day:'Tue'},
+  {name:'Arnold Press',day:'Sat'},
+];
+function buildOverloadTable(){
+  const saved=JSON.parse(localStorage.getItem('forge_overload')||'{}');
+  const tbody=document.getElementById('overload-body');
+  tbody.innerHTML='';
+  lifts.forEach(lift=>{
+    const tr=document.createElement('tr');
+    let cells=`<td><span class="ov-lift">${lift.name}</span></td><td><span class="ov-day">${lift.day}</span></td>`;
+    for(let w=1;w<=4;w++){
+      const key=`${lift.name}_w${w}`;
+      const val=saved[key]||'';
+      cells+=`<td><input class="ov-input" type="text" value="${val}" placeholder="—" 
+        onchange="saveOverload('${key}',this.value)"></td>`;
+    }
+    tr.innerHTML=cells;
+    tbody.appendChild(tr);
+  });
+}
+function saveOverload(key,val){
+  const saved=JSON.parse(localStorage.getItem('forge_overload')||'{}');
+  saved[key]=val;
+  localStorage.setItem('forge_overload',JSON.stringify(saved));
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  loadProgress();
+  updateDashboard();
+  buildWaterGlasses();
+  initQuote();
+  buildStreak();
+  buildOverloadTable();
+});
+</script>
+</body>
+</html>
